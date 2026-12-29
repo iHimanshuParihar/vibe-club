@@ -1,0 +1,1300 @@
+# MASTER DEVELOPMENT PROMPT — VIBE CLUB
+
+## 1. Project identity
+
+**Product Name:** VIBE CLUB  
+**Tagline:** Find your people. Join the conversation.  
+**Platform:** Reddit Devvit Web  
+**Product Type:** Social community and live group-chat application  
+**Frontend:** React + TypeScript  
+**Backend:** Devvit server endpoints  
+**Storage:** Devvit Redis  
+**Realtime:** Devvit Realtime  
+**Authentication:** Reddit identity through Devvit  
+
+### Product vision
+
+Build VIBE CLUB, a modern social hangout application entirely inside Reddit using the Reddit Devvit platform.
+
+VIBE CLUB should combine the experience of group chats, social discovery, online communities and interactive social activities.
+
+Users should be able to:
+- Discover interesting live conversations.
+- Join public text-based rooms.
+- Meet people with similar interests.
+- Chat with multiple Reddit users in real time.
+- Create their own rooms.
+- Follow other users.
+- Build a social profile and earn badges.
+- Participate in scheduled community events.
+- Play lightweight multiplayer social games.
+- Discover trending discussions and popular hosts.
+
+The application should feel like a standalone social product embedded inside Reddit, rather than a conventional subreddit discussion interface.
+
+**The primary product experience is social interaction. Games and events are supporting features, not the main product.**
+
+---
+
+# 2. Non-negotiable architecture decisions
+
+Follow these decisions throughout development.
+
+1. The application must be 100% Reddit Devvit.
+2. Use Devvit Web with React and TypeScript.
+3. Use Devvit server endpoints for backend operations.
+4. Use Devvit Redis for application storage.
+5. Use Devvit Realtime for live communication.
+6. Use Reddit authentication and Reddit identity.
+7. The initial product must be text-first.
+8. Do not implement voice, video, WebRTC, external audio providers or microphone features in the MVP.
+9. Do not create an external NestJS backend.
+10. Do not use a separately hosted MongoDB or PostgreSQL database.
+11. Do not assume a separately hosted Redis server.
+12. Do not assume Docker, HAProxy, Nginx or AWS infrastructure.
+13. Design the application to be installable across multiple participating subreddits.
+14. Respect Reddit's app permissions, data boundaries, content policies and API restrictions.
+15. Never invent unsupported Devvit APIs or SDK capabilities.
+
+Before implementation, inspect the current official Devvit documentation and installed SDK types. Use the actual APIs available in the project.
+
+If an API or capability cannot be verified, explain the limitation and propose a compatible alternative. Do not silently substitute a normal Node.js or browser implementation.
+
+---
+
+# 3. Product personality and user experience
+
+The product must feel:
+
+- Modern.
+- Social.
+- Youth-oriented.
+- Friendly.
+- Interactive.
+- Community-driven.
+- Visually polished.
+- Fast and lightweight.
+- Easy for first-time users.
+
+Use a dark-first visual identity with a distinctive purple/violet accent palette.
+
+Suggested visual direction:
+- Background: deep charcoal or near-black.
+- Primary accent: violet/purple.
+- Secondary accent: pink or blue.
+- Cards: rounded corners.
+- Buttons: rounded and visually prominent.
+- Typography: modern and readable.
+- Avatars: circular.
+- Live status: subtle green indicator.
+- Animations: smooth but lightweight.
+
+Do not create an overly corporate dashboard design.
+
+The product should feel like a social application where people want to spend time.
+
+Design for mobile-first Reddit experiences while maintaining responsive desktop layouts.
+
+---
+
+# 4. Application navigation
+
+Create a polished application shell with the following primary sections:
+
+1. Home
+2. Discover
+3. Create Room
+4. Events
+5. Games
+6. Profile
+
+Use bottom navigation on compact screens and an appropriate responsive navigation layout on larger screens.
+
+Also provide:
+- Notifications.
+- Following.
+- Favourite rooms.
+- Room history.
+- Settings.
+- Moderation tools.
+
+The navigation must remain consistent throughout the application.
+
+---
+
+# 5. Reddit authentication and user identity
+
+Use Devvit's supported Reddit authentication and current-user APIs.
+
+Every user must be represented through their Reddit identity.
+
+User identity fields:
+
+- Stable Reddit user ID.
+- Reddit username.
+- Avatar URL when available and permitted.
+- Account/profile reference when supported.
+- First VIBE CLUB activity timestamp.
+- Last activity timestamp.
+- VIBE CLUB badges.
+- Participation statistics.
+- Room hosting statistics.
+- Reputation or participation score.
+
+Important requirements:
+
+- Use Reddit user ID as the stable identity key.
+- Never use username as the primary database identifier.
+- Do not allow users to impersonate other Reddit accounts.
+- Derive the authenticated user on the server.
+- Never trust user IDs submitted by the frontend for privileged operations.
+- Only expose information that the application is permitted to access and display.
+
+Implement:
+
+- Current user profile.
+- Public VIBE CLUB profile.
+- User activity.
+- Follow/unfollow.
+- Favourite rooms.
+- User badges.
+- Hosted rooms.
+- Recently joined rooms.
+
+---
+
+# 6. Home screen
+
+The Home screen is the most important screen.
+
+It should immediately show users what is happening inside VIBE CLUB.
+
+Include the following sections.
+
+## 6.1 Welcome section
+
+Display:
+- User avatar.
+- Reddit username.
+- Welcome message.
+- Short tagline.
+- Quick create-room action.
+
+Example:
+
+"Hey, welcome back!"
+
+"Find your people. Join the conversation."
+
+## 6.2 Live now
+
+Display currently active rooms.
+
+Each room card should contain:
+- Room title.
+- Short description.
+- Host avatar and username.
+- Room category.
+- Number of participants.
+- Live indicator.
+- Join button.
+
+## 6.3 Trending rooms
+
+Display popular rooms based on recent engagement.
+
+Ranking should consider:
+- Current participants.
+- Recent message activity.
+- Room creation time.
+- Returning participation.
+- Moderation and quality signals.
+
+Do not rank rooms solely by message spam or participant count.
+
+## 6.4 Recommended rooms
+
+Recommend rooms based on:
+- Current subreddit context.
+- User's previously joined rooms.
+- Favourite categories.
+- Followed hosts.
+- Available room activity.
+
+If recommendation data is unavailable, use a simple deterministic fallback.
+
+## 6.5 Upcoming events
+
+Display:
+- Event title.
+- Host.
+- Date and time.
+- Community.
+- RSVP count.
+- Join/reminder action.
+
+## 6.6 Social activity
+
+Display relevant activity such as:
+- Followed hosts starting rooms.
+- Upcoming events.
+- New room announcements.
+- Community discussions.
+
+Do not expose private user activity.
+
+---
+
+# 7. Discover screen
+
+Build a complete room discovery experience.
+
+Include:
+- Search bar.
+- Category filters.
+- Live rooms.
+- Upcoming room events.
+- Trending rooms.
+- New rooms.
+- Popular hosts.
+
+Initial categories:
+
+- General
+- Meet New People
+- Relationships
+- Gaming
+- Technology
+- Music
+- Movies
+- Debate
+- Study
+- Productivity
+- Late Night Talks
+- Entertainment
+
+Users should be able to filter rooms by:
+- Category.
+- Live status.
+- Popularity.
+- Newest.
+- Community context.
+
+Implement pagination or bounded result retrieval.
+
+Do not load every room and message into the client.
+
+---
+
+# 8. Room creation
+
+Users should be able to create a room through an attractive Create Room screen.
+
+Fields:
+
+- Room title.
+- Room description.
+- Category.
+- Visibility.
+- Maximum participants.
+- Slow mode.
+- Room rules.
+- Optional scheduled start time.
+
+Initial visibility types:
+
+- COMMUNITY: visible to users in the current community.
+- PRIVATE: restricted access using a verified invitation or access mechanism.
+
+Do not expose private rooms in public discovery.
+
+Room creation workflow:
+
+1. Validate the form.
+2. Authenticate the user.
+3. Resolve the current subreddit context.
+4. Check relevant permissions.
+5. Check room creation limits.
+6. Generate the room ID on the server.
+7. Save the room in Redis.
+8. Create the host membership.
+9. Add the room to the active-room index.
+10. Publish a room-created event.
+11. Return the created room.
+
+The creator becomes the HOST.
+
+Room title should initially be limited to 60 characters and description to 300 characters.
+
+---
+
+# 9. Room screen — core product experience
+
+The room screen is the most important interaction interface.
+
+Create a polished group-chat interface.
+
+## Header
+
+Display:
+- Room title.
+- Description.
+- Category.
+- Host avatar and name.
+- Participant count.
+- Live status.
+- More/options menu.
+
+## Participants
+
+Display:
+- Host.
+- Co-hosts.
+- Moderators.
+- Members.
+
+Use compact avatars and an expandable participant list.
+
+## Live chat
+
+Implement:
+- Message list.
+- Message composer.
+- Send button.
+- Timestamps.
+- User avatars.
+- Username.
+- Message reactions.
+- Reply functionality.
+- Pinned messages.
+- System notifications.
+- Deleted-message state.
+
+Messages should appear in real time for all connected participants.
+
+## Room actions
+
+Provide:
+- Join.
+- Leave.
+- Follow host.
+- Favourite room.
+- Report room.
+- Report message.
+- Mute user.
+- Block or restrict where supported.
+- Room information.
+
+Only show privileged controls to authorised users.
+
+## Chat requirements
+
+- Maximum initial message length: 1,000 characters.
+- Plain-text rendering.
+- Input sanitisation.
+- Duplicate submission protection.
+- Message pagination.
+- Message deletion.
+- Message editing by the author, if permitted.
+- Rate limiting.
+- Reconnection and history synchronisation.
+
+Do not use client-side state as the authoritative message store.
+
+---
+
+# 10. User roles and room permissions
+
+Implement the following roles:
+
+HOST
+- Full room control.
+- Update room settings.
+- Assign permitted co-hosts and moderators.
+- Mute members.
+- Remove members.
+- Ban members.
+- End the room.
+
+CO_HOST
+- Manage participants.
+- Moderate messages.
+- Mute and remove members.
+- Update permitted room settings.
+
+MODERATOR
+- Moderate messages.
+- Mute members.
+- Remove members.
+- Ban members.
+- Review relevant room reports.
+
+MEMBER
+- Send messages.
+- React to messages.
+- Participate in games.
+- Follow other users.
+- Report inappropriate behaviour.
+
+RESTRICTED
+- Read-only or limited participation.
+
+All role checks must happen on the server.
+
+Do not trust roles supplied by the frontend.
+
+Room moderator permissions must remain distinct from actual Reddit subreddit moderator permissions.
+
+---
+
+# 11. Redis architecture
+
+Use Devvit Redis as the application's storage layer.
+
+Implement a repository layer so that Redis operations are separated from business logic.
+
+Suggested logical keys:
+
+vc:{communityId}:room:{roomId}
+vc:{communityId}:room:{roomId}:members
+vc:{communityId}:room:{roomId}:messages
+vc:{communityId}:room:{roomId}:bans
+vc:{communityId}:rooms:active
+vc:{communityId}:rooms:trending
+
+vc:{communityId}:user:{redditUserId}
+vc:{communityId}:user:{redditUserId}:history
+vc:{communityId}:user:{redditUserId}:following
+
+vc:{communityId}:event:{eventId}
+vc:{communityId}:events
+
+vc:{communityId}:report:{reportId}
+vc:{communityId}:reports
+
+Treat the prefix as a logical namespace, not proof that Redis is globally shared between installations.
+
+Before building cross-subreddit functionality, verify the actual Redis scope and installation isolation in a real multi-community test.
+
+## Redis data models
+
+### User
+
+- redditUserId
+- username
+- avatarUrl
+- createdAt
+- lastActiveAt
+- badges
+- reputation
+- isBanned
+
+### Room
+
+- roomId
+- communityId
+- title
+- description
+- category
+- visibility
+- hostId
+- coHostIds
+- moderatorIds
+- maxParticipants
+- status
+- createdAt
+- updatedAt
+- endedAt
+
+### RoomMember
+
+- roomId
+- redditUserId
+- role
+- joinedAt
+- isMuted
+- handRaised
+
+Voice-related fields should not be implemented in the MVP.
+
+### ChatMessage
+
+- messageId
+- roomId
+- communityId
+- redditUserId
+- username
+- content
+- type
+- createdAt
+- editedAt
+- deletedAt
+
+### Follow
+
+- followerId
+- followingId
+- createdAt
+
+### Event
+
+- eventId
+- communityId
+- title
+- description
+- hostId
+- startAt
+- endAt
+- status
+- createdAt
+
+### Report
+
+- reportId
+- communityId
+- roomId
+- reporterId
+- reportedUserId
+- messageId
+- reason
+- details
+- status
+- createdAt
+- reviewedAt
+
+## Redis implementation rules
+
+- Use hashes for structured entities where appropriate.
+- Use sets for membership and relationships.
+- Use sorted sets for ranked or time-ordered indexes.
+- Use bounded message history.
+- Use TTL for temporary presence and rate-limit records.
+- Use atomic operations for counters.
+- Use transactions for critical multi-key updates where supported.
+- Ensure room membership and room indexes remain consistent.
+- Handle Redis errors gracefully.
+- Never load unbounded datasets.
+
+---
+
+# 12. Devvit Realtime implementation
+
+Implement live chat using the official Devvit Realtime API.
+
+Use the supported client subscription mechanism and server publishing API from the installed SDK.
+
+Suggested channel names:
+
+vc-community-{communityId}
+vc-room-{roomId}
+
+The server should publish events such as:
+
+- ROOM_CREATED
+- ROOM_UPDATED
+- ROOM_ENDED
+- USER_JOINED
+- USER_LEFT
+- CHAT_MESSAGE
+- MESSAGE_DELETED
+- REACTION_UPDATED
+- MEMBER_MUTED
+- MEMBER_REMOVED
+- EVENT_UPDATED
+
+Every event should include:
+- Event ID.
+- Event type.
+- Relevant entity ID.
+- Timestamp.
+- Required payload.
+
+Realtime rules:
+
+1. Save important state in Redis before publishing.
+2. Do not treat Realtime as durable storage.
+3. Ignore duplicate events.
+4. Do not assume exactly-once delivery.
+5. Reconnect when disconnected.
+6. Fetch authoritative state after reconnecting.
+7. Use the API to resynchronise message history.
+8. Validate all actions on the server.
+9. Disconnect from room channels when leaving a room.
+10. Do not assume that receiving a channel event grants access to private room data.
+
+Implement reusable hooks:
+
+- useRealtime
+- useChat
+- useRoom
+- useRoomMembers
+- useCommunity
+
+---
+
+# 13. Backend API implementation
+
+Use Devvit-supported server routing.
+
+Organise APIs by feature.
+
+## User APIs
+
+GET /api/me
+GET /api/community
+GET /api/users/:userId
+POST /api/users/:userId/follow
+DELETE /api/users/:userId/follow
+GET /api/me/following
+GET /api/me/history
+
+## Room APIs
+
+GET /api/rooms
+GET /api/rooms/:roomId
+POST /api/rooms
+POST /api/rooms/:roomId/join
+POST /api/rooms/:roomId/leave
+POST /api/rooms/:roomId/end
+PATCH /api/rooms/:roomId
+GET /api/rooms/:roomId/members
+
+## Chat APIs
+
+GET /api/rooms/:roomId/messages
+POST /api/rooms/:roomId/messages
+PATCH /api/rooms/:roomId/messages/:messageId
+DELETE /api/rooms/:roomId/messages/:messageId
+
+## Event APIs
+
+GET /api/events
+POST /api/events
+GET /api/events/:eventId
+POST /api/events/:eventId/join
+DELETE /api/events/:eventId/join
+
+## Game APIs
+
+POST /api/games
+GET /api/games/:gameId
+POST /api/games/:gameId/action
+
+## Moderation APIs
+
+POST /api/reports
+GET /api/moderation/reports
+POST /api/rooms/:roomId/members/:userId/mute
+POST /api/rooms/:roomId/members/:userId/remove
+POST /api/rooms/:roomId/members/:userId/ban
+DELETE /api/rooms/:roomId/members/:userId/ban
+
+For every API:
+
+- Authenticate.
+- Validate the request.
+- Resolve the current community.
+- Verify permissions.
+- Apply rate limits.
+- Perform the operation.
+- Persist important state.
+- Publish relevant events.
+- Return a consistent response.
+
+Standard response:
+
+{
+  "success": true,
+  "data": {}
+}
+
+Error response:
+
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human-readable message"
+  }
+}
+
+Never return stack traces, secrets or internal infrastructure details.
+
+---
+
+# 14. Social features
+
+Implement social features in a structured manner.
+
+## Following
+
+Users can:
+- Follow a host.
+- Unfollow a host.
+- See followed users.
+- Discover rooms created by followed users.
+- Receive supported notifications when followed hosts create events or rooms.
+
+## Profile
+
+Display:
+- Reddit avatar.
+- Username.
+- Join date.
+- Badges.
+- Rooms hosted.
+- Participation statistics.
+- Recent public activity.
+- Follow button.
+
+Do not expose private or sensitive account data.
+
+## Badges
+
+Initial badge ideas:
+
+- First Room: created the first room.
+- First Conversation: sent the first message.
+- Social Butterfly: participated in multiple rooms.
+- Great Host: hosted successful discussions.
+- Regular: returned on multiple days.
+- Event Host: created an event.
+- Game Champion: achieved a game milestone.
+
+Badges must be earned through server-verified activity.
+
+## Favourite rooms
+
+Allow users to save rooms for quick access where room privacy and availability permit.
+
+## Room history
+
+Display recently joined rooms, excluding rooms the user cannot access anymore.
+
+---
+
+# 15. Events module
+
+Build a complete event system.
+
+Users should be able to:
+- Create an event.
+- Add a description.
+- Select a category.
+- Choose a date and time.
+- Select a room or create one for the event.
+- RSVP.
+- Cancel RSVP.
+- View upcoming events.
+- View completed events.
+
+Event statuses:
+
+- SCHEDULED
+- LIVE
+- COMPLETED
+- CANCELLED
+
+Use the Devvit Scheduler where supported for reminders and scheduled tasks.
+
+Do not depend on a browser being open for event processing.
+
+Validate:
+- Event ownership.
+- Valid start and end times.
+- Community context.
+- RSVP limits.
+- Duplicate RSVPs.
+
+---
+
+# 16. Games module
+
+Games are secondary engagement features.
+
+Build these games in order:
+
+## Game 1: Would You Rather?
+
+- Host starts a question.
+- Two options are displayed.
+- Users vote.
+- Votes are counted server-side.
+- Results are displayed.
+- Participants can discuss the result.
+
+## Game 2: Red Flag or Green Flag
+
+- Display a scenario.
+- Users vote:
+  - Red Flag.
+  - Green Flag.
+  - Walking Disaster.
+- Display voting percentages.
+- Allow discussion.
+- Allow approved user-submitted scenarios.
+- Add moderation for submitted scenarios.
+
+## Game 3: Quick Quiz
+
+- Host starts a quiz.
+- Participants answer.
+- Server validates answers.
+- Scores are calculated.
+- Display a leaderboard.
+
+## Game 4: Guess the Word
+
+- Host starts a round.
+- One participant gives clues.
+- Others guess.
+- Server controls round state and scoring.
+
+Game security:
+
+- Never trust client-side scores.
+- Validate every game action.
+- Prevent duplicate votes.
+- Enforce game timeouts.
+- Prevent users from submitting actions after a round closes.
+- Keep game state in Redis.
+
+---
+
+# 17. Moderation and safety
+
+Implement moderation before public rollout.
+
+Required features:
+
+- Report user.
+- Report message.
+- Report room.
+- Mute user.
+- Remove user.
+- Ban user from room.
+- Delete inappropriate message.
+- Slow mode.
+- Restrict new participants.
+- Lock room.
+- Pause room.
+- End room.
+- Review reports.
+
+Record moderation actions with:
+
+- Action ID.
+- Moderator ID.
+- Target user.
+- Room ID.
+- Action type.
+- Reason.
+- Timestamp.
+
+Do not allow unauthorised moderators to perform privileged operations.
+
+Implement input validation, rate limits and safe text rendering.
+
+Ensure the product complies with Reddit Developer Terms, content policies and the requirements applicable to Devvit apps.
+
+---
+
+# 18. Multi-subreddit architecture
+
+VIBE CLUB should be designed for distribution across as many eligible participating subreddits as possible.
+
+Every installation must resolve its own community context.
+
+Use community IDs for logical data separation.
+
+The application must not assume that Redis data is shared globally across subreddit installations.
+
+For the first release:
+- Each community can have its own rooms.
+- Each community can configure room categories.
+- Each community can have its own events.
+- Community-specific moderation must be enforced.
+- Room discovery must respect community boundaries.
+
+Cross-subreddit discovery, global following and shared leaderboards should only be implemented after confirming a supported, approved cross-installation storage or communication mechanism.
+
+Do not fake global functionality by combining data from unrelated installations.
+
+Prepare a reusable VIBE CLUB entry-point experience for each participating subreddit.
+
+---
+
+# 19. Project structure
+
+Use a clean modular architecture.
+
+vibe-club/
+  devvit.json
+  package.json
+  tsconfig.json
+  README.md
+
+  src/
+    client/
+      App.tsx
+      main.tsx
+
+      components/
+        common/
+        navigation/
+        rooms/
+        chat/
+        profile/
+        events/
+        games/
+        moderation/
+
+      pages/
+        HomePage.tsx
+        DiscoverPage.tsx
+        RoomPage.tsx
+        CreateRoomPage.tsx
+        ProfilePage.tsx
+        EventsPage.tsx
+        GamesPage.tsx
+        ModerationPage.tsx
+
+      hooks/
+        useCurrentUser.ts
+        useCommunity.ts
+        useRooms.ts
+        useRoom.ts
+        useChat.ts
+        useRealtime.ts
+        useEvents.ts
+
+      services/
+        api.ts
+        roomApi.ts
+        chatApi.ts
+        userApi.ts
+        eventApi.ts
+
+      styles/
+
+    server/
+      index.ts
+
+      routes/
+        user.routes.ts
+        room.routes.ts
+        chat.routes.ts
+        event.routes.ts
+        game.routes.ts
+        moderation.routes.ts
+
+      services/
+        UserService.ts
+        RoomService.ts
+        ChatService.ts
+        EventService.ts
+        GameService.ts
+        ModerationService.ts
+
+      repositories/
+        UserRepository.ts
+        RoomRepository.ts
+        ChatRepository.ts
+        EventRepository.ts
+
+      middleware/
+        auth.ts
+        validation.ts
+        rateLimit.ts
+        errorHandler.ts
+
+      jobs/
+        cleanupRooms.ts
+        eventReminders.ts
+
+    shared/
+      types/
+      constants/
+      validators/
+
+  tests/
+    unit/
+    integration/
+    moderation/
+
+Adapt the structure to the actual Devvit starter template and SDK conventions. Do not create unnecessary abstractions.
+
+---
+
+# 20. Code quality requirements
+
+Use:
+
+- TypeScript strict mode.
+- Reusable React components.
+- Strongly typed API requests and responses.
+- Shared types between client and server.
+- Centralised validation.
+- Repository/service separation.
+- Consistent error handling.
+- Consistent naming conventions.
+- Small and maintainable functions.
+- Server-side authorisation.
+- Unit and integration tests.
+
+Avoid:
+
+- Any types unless absolutely necessary.
+- Duplicated business logic.
+- Hardcoded mock data in production features.
+- Fake realtime behaviour.
+- Client-side permission enforcement.
+- Unverified SDK methods.
+- Unsupported external dependencies.
+- Excessive component complexity.
+- Unbounded Redis queries.
+- Unnecessary data storage.
+
+All loading, empty, success, error and reconnecting states must be implemented.
+
+Do not leave buttons that look functional but do nothing.
+
+---
+
+# 21. Testing requirements
+
+Implement tests for:
+
+### Authentication
+- Authenticated user can access profile.
+- Unauthenticated request is rejected.
+- Client cannot impersonate another Reddit user.
+
+### Rooms
+- Room creation.
+- Room joining.
+- Room leaving.
+- Room capacity.
+- Room ending.
+- Private-room access.
+
+### Chat
+- Message creation.
+- Duplicate prevention.
+- Message pagination.
+- Message deletion.
+- Rate limiting.
+- Realtime event processing.
+- Reconnection and resynchronisation.
+
+### Permissions
+- Member cannot mute another member.
+- Member cannot end room.
+- Moderator can perform permitted actions.
+- Host can manage room.
+- Role cannot be modified through a client request.
+
+### Events and games
+- Valid RSVP.
+- Duplicate RSVP prevention.
+- Event ownership validation.
+- Game action validation.
+- Duplicate vote prevention.
+- Server-side score calculation.
+
+### Community isolation
+- Verify data isolation between installations.
+- Verify room access checks.
+- Verify community-specific room discovery.
+- Verify moderator and host boundaries.
+
+---
+
+# 22. Implementation phases
+
+Do not attempt to build every feature in a single coding step.
+
+Follow these phases.
+
+## Phase 1 — Foundation
+
+Build:
+- Devvit configuration.
+- React application shell.
+- Reddit authentication.
+- Current-user API.
+- Community context.
+- Redis connection.
+- Basic Home screen.
+- Navigation.
+
+Deliverable: Working Devvit app running inside Reddit.
+
+## Phase 2 — Room system
+
+Build:
+- Room creation.
+- Room listing.
+- Room details.
+- Join and leave.
+- Membership.
+- Host role.
+- Room lifecycle.
+- Redis room repositories.
+
+Deliverable: Users can create and join rooms.
+
+## Phase 3 — Live text chat
+
+Build:
+- Chat interface.
+- Message persistence.
+- Message pagination.
+- Devvit Realtime subscriptions.
+- Server event publishing.
+- Reconnection.
+- Message moderation.
+
+Deliverable: Multiple users can chat in the same room in real time.
+
+## Phase 4 — Moderation
+
+Build:
+- Report system.
+- Mute.
+- Remove.
+- Ban.
+- Slow mode.
+- Room restrictions.
+- Audit records.
+- Rate limiting.
+
+Deliverable: A safe and manageable room experience.
+
+## Phase 5 — Social experience
+
+Build:
+- Profiles.
+- Following.
+- Favourite rooms.
+- Room history.
+- Badges.
+- Trending.
+- Recommendations.
+- Notifications where supported.
+
+Deliverable: VIBE CLUB becomes a social product rather than just a chat application.
+
+## Phase 6 — Events and games
+
+Build:
+- Event management.
+- RSVP.
+- Reminders.
+- Would You Rather.
+- Red Flag or Green Flag.
+- Quick Quiz.
+- Guess the Word.
+- Leaderboards.
+
+Deliverable: Interactive social engagement features.
+
+## Phase 7 — Multi-subreddit rollout
+
+Build and verify:
+- Installation experience.
+- Community configuration.
+- Community data separation.
+- Community entry-point template.
+- Moderator onboarding.
+- Operational monitoring.
+- Reddit app review and distribution.
+
+Deliverable: Deployable application for multiple participating communities.
+
+## Phase 8 — Voice feasibility research
+
+Do not implement voice automatically.
+
+Only investigate after successful text MVP release.
+
+Require a successful proof of concept for:
+- Microphone permissions.
+- Two-user audio.
+- Multi-user audio.
+- Audio connectivity.
+- Mobile compatibility.
+- Reconnection.
+- Moderation.
+- Required Reddit approvals.
+
+If these requirements cannot be satisfied, retain the text-only architecture.
+
+---
+
+# 23. Development execution instructions
+
+Act as a senior full-stack engineer specialising in Reddit Devvit applications.
+
+Before writing code:
+
+1. Inspect the existing project files.
+2. Identify the Devvit SDK version.
+3. Inspect the current Devvit starter template.
+4. Verify the available SDK methods and types.
+5. Review the official Devvit Web documentation.
+6. Identify platform limitations.
+7. Create an implementation plan.
+8. Identify the first phase's files and dependencies.
+
+Then implement the application phase by phase.
+
+For each phase:
+
+1. Explain the files that will be created or changed.
+2. Implement complete working code.
+3. Avoid pseudocode in implementation files.
+4. Explain required configuration.
+5. Run available type checks.
+6. Run tests.
+7. Fix compilation and runtime issues.
+8. Verify the feature inside the Devvit development environment.
+9. Document completed work.
+10. State remaining tasks clearly.
+
+Do not claim a feature is complete if it has only been mocked.
+
+Do not proceed to the next phase if the current phase has unresolved critical errors.
+
+If an implementation depends on a Devvit feature that cannot be verified, stop and report the dependency rather than inventing a workaround.
+
+---
+
+# 24. Final expected outcome
+
+The final application must provide:
+
+- A polished social home screen.
+- Reddit-based identity.
+- Live text-based rooms.
+- Real-time group chat.
+- Room creation and management.
+- User profiles.
+- Following.
+- Trending discovery.
+- Events.
+- Social games.
+- Moderation.
+- Redis-backed persistence.
+- Devvit Realtime updates.
+- Multi-subreddit installation support.
+- Secure server-side permissions.
+- Responsive mobile-first design.
+
+The final product should feel like a real social destination inside Reddit.
+
+**VIBE CLUB is not a voice-chat application with text as a fallback. It is a social-first text community platform with the possibility of approved voice functionality in the future.**
+
+Start with Phase 1. Build the actual project foundation and continue through the implementation phases without replacing real functionality with mock data.
+
+**Primary success criterion:** A Reddit user should be able to open VIBE CLUB, discover a live room, join it, meet other Reddit users and participate in a real-time conversation—all within Reddit.
